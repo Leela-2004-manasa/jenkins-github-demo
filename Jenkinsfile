@@ -1,33 +1,55 @@
 pipeline {
-    agent any
-
-    stages {
-
-        stage('Checkout') {
-            steps {
-                echo 'Source code is available'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                echo 'Building application'
-                sh 'ls -l'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                echo 'Testing application'
-                sh 'test -f index.html'
-            }
-        }
-
-        stage('Package') {
-            steps {
-                echo 'Packaging application'
-                sh 'tar -czf application.tar.gz index.html'
-            }
-        }
-    }
+   agent any
+ 
+   environment {
+       APP_NAME = 'flask-student-app'
+   }
+ 
+   stages {
+ 
+      stage('Checkout') {
+           steps {
+               echo 'Source code retrieved from GitHub'
+               sh 'ls -la'
+           }
+       }
+ 
+       stage('Build') {
+           steps {
+               echo "Building ${env.APP_NAME}"
+               sh 'test -f index.html'
+               echo 'Build completed successfully'
+           }
+       }
+ 
+       stage('Test') {
+           steps {
+               echo 'Running automated tests'
+               sh 'chmod +x test.sh'
+               sh './test.sh'
+           }
+       }
+ 
+      stage('Package') {
+           steps {
+               echo 'Creating application package'
+               sh 'tar -czf application.tar.gz index.html app1.html test.sh README.md'
+           }
+       }
+   }
+ 
+   post {
+ 
+       success {
+           echo 'Pipeline completed successfully'
+       }
+ 
+       failure {
+           echo 'Pipeline failed'
+       }
+ 
+       always {
+           echo 'Pipeline execution finished'
+       }
+   }
 }
